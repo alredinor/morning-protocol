@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0f12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Morning Protocol">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morning Protocol — 30min</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f12;--surface:#13161b;--surface2:#1a1e26;--border:#252932;
+  --lime:#b8f227;--lime-dim:#8ab81a;--lime-glow:rgba(184,242,39,0.12);
+  --orange:#f27d27;--blue:#27a4f2;--red:#f24f27;--purple:#a027f2;
+  --teal:#27f2c8;--text:#e8ecf0;--text-muted:#6b7280;--text-dim:#3d4452;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+header{padding:20px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.logo-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--lime);text-transform:uppercase;margin-bottom:4px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,8vw,60px);line-height:.9;color:var(--text)}
+h1 span{color:var(--lime)}
+.week-badge{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:.1em;text-align:right;padding-top:6px}
+.method-strip{display:flex;gap:6px;padding:16px 20px 0;flex-wrap:wrap}
+.method-pill{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:2px;border:1px solid}
+.pill-force{color:var(--orange);border-color:var(--orange);background:rgba(242,125,39,.08)}
+.pill-vitesse{color:var(--red);border-color:var(--red);background:rgba(242,79,39,.08)}
+.pill-plio{color:var(--purple);border-color:var(--purple);background:rgba(160,39,242,.08)}
+.pill-mobil{color:var(--teal);border-color:var(--teal);background:rgba(39,242,200,.08)}
+.pill-stab{color:var(--blue);border-color:var(--blue);background:rgba(39,164,242,.08)}
+.pill-agilite{color:var(--lime);border-color:var(--lime);background:var(--lime-glow)}
+.day-nav{display:flex;padding:16px 20px 0;overflow-x:auto;scrollbar-width:none}
+.day-nav::-webkit-scrollbar{display:none}
+.day-tab{flex-shrink:0;padding:8px 14px 10px;cursor:pointer;border-bottom:2px solid var(--border);text-align:center;min-width:72px;transition:all .15s}
+.day-tab.active{border-bottom-color:var(--lime)}
+.day-tab.active .day-abbr{color:var(--lime)}
+.day-abbr{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--text-dim);line-height:1}
+.day-focus{font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-top:3px}
+.day-dot{width:4px;height:4px;border-radius:50%;margin:5px auto 0;background:var(--text-dim)}
+.day-tab.active .day-dot{background:var(--lime)}
+main{padding:0 20px 120px}
+.day-panel{display:none;padding-top:20px}
+.day-panel.active{display:block}
+.day-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.day-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,5vw,36px);line-height:1;color:var(--text)}
+.day-subtitle{font-size:11px;color:var(--text-muted);margin-top:5px;max-width:320px;line-height:1.5}
+.day-tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.day-stats{display:flex;gap:10px;flex-shrink:0}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:8px 12px;min-width:56px;text-align:center}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--lime);line-height:1}
+.stat-label{font-size:8px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-top:3px}
+.phase-block{margin-bottom:12px;border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--surface)}
+.phase-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.phase-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);font-weight:600;min-width:18px}
+.phase-name{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.06em;flex:1;color:var(--text)}
+.phase-duration{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);background:var(--bg);padding:2px 7px;border-radius:2px;border:1px solid var(--border)}
+.phase-toggle{font-size:11px;color:var(--text-dim);transition:transform .2s;margin-left:3px}
+.phase-block.open .phase-toggle{transform:rotate(180deg)}
+.phase-body{display:none}
+.phase-block.open .phase-body{display:block}
+
+/* ── EXERCISE ROW ── */
+.ex-row{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;position:relative;user-select:none;-webkit-user-select:none}
+.ex-row:last-child{border-bottom:none}
+.ex-row:hover{background:rgba(255,255,255,.03)}
+.ex-row.active-ex{background:rgba(184,242,39,.06);border-left:2px solid var(--lime)}
+.ex-row.done-ex{opacity:.5}
+.ex-idx{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);padding-top:2px;font-weight:600}
+.ex-name{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.ex-note{font-size:10px;color:var(--text-muted);margin-top:3px;font-style:italic;line-height:1.4}
+.ex-dose{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;text-align:right;white-space:nowrap;color:var(--lime)}
+.ex-tap-hint{font-size:8px;color:var(--text-dim);margin-top:4px;letter-spacing:.08em}
+
+/* ── ACTIVE TIMER OVERLAY inside ex-row ── */
+.ex-timer-bar{height:2px;background:var(--border);margin-top:8px;border-radius:1px;overflow:hidden;display:none}
+.ex-timer-bar.visible{display:block}
+.ex-timer-fill{height:100%;background:var(--lime);border-radius:1px;transition:width .5s linear;width:100%}
+.ex-timer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--lime);margin-top:4px;display:none}
+.ex-timer-label.visible{display:block}
+
+/* ── BOTTOM WORKOUT PLAYER ── */
+.workout-player{position:fixed;bottom:0;left:0;right:0;background:var(--surface2);border-top:2px solid var(--border);z-index:100;padding:12px 20px 16px;transition:transform .3s}
+.workout-player.hidden{transform:translateY(100%)}
+.player-phase-label{font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;font-family:'JetBrains Mono',monospace}
+.player-ex-name{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text);line-height:1;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-ex-dose{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--lime);margin-bottom:10px}
+.player-controls{display:flex;align-items:center;gap:10px}
+.player-timer{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:600;color:var(--lime);letter-spacing:.04em;min-width:90px;line-height:1}
+.player-timer.rest-mode{color:var(--teal)}
+.player-timer.warning{color:var(--orange)}
+.player-progress{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.player-progress-fill{height:100%;background:var(--lime);border-radius:2px;transition:width .5s linear}
+.player-progress-fill.rest-mode{background:var(--teal)}
+.player-btns{display:flex;gap:8px}
+.pbtn{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;border:none;border-radius:2px;cursor:pointer}
+.pbtn-primary{background:var(--lime);color:#0d0f12}
+.pbtn-secondary{background:var(--surface);color:var(--text-muted);border:1px solid var(--border)}
+.pbtn-skip{background:transparent;color:var(--text-dim);border:1px solid var(--border);font-size:10px;padding:9px 12px}
+.player-rest-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-family:'JetBrains Mono',monospace;margin-bottom:2px;display:none}
+.player-rest-label.visible{display:block}
+.player-next-label{font-size:9px;color:var(--text-muted);margin-top:6px;font-style:italic}
+
+/* ── VIDEO MODAL ── */
+.video-modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.video-modal.open{display:flex}
+.video-modal-header{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.video-modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--text);letter-spacing:.04em}
+.video-close{font-size:24px;color:var(--text-muted);cursor:pointer;padding:4px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;line-height:1}
+.video-wrapper{width:100%;max-width:560px;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.video-wrapper iframe{width:100%;height:100%;border:none}
+.video-note{font-size:11px;color:var(--text-muted);margin-top:10px;text-align:center;font-style:italic;max-width:480px;line-height:1.5}
+
+.clinical-note{background:rgba(39,164,242,.06);border:1px solid rgba(39,164,242,.2);border-radius:4px;padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start}
+.clinical-icon{font-size:13px;margin-top:1px;flex-shrink:0}
+.clinical-text{font-size:10px;color:rgba(39,164,242,.9);line-height:1.5}
+.clinical-text strong{color:var(--blue)}
+
+@media(max-width:480px){
+  header,.method-strip,.day-nav,main{padding-left:14px;padding-right:14px}
+  .day-tab{min-width:58px;padding:7px 8px 9px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo-eyebrow">// Programme matinal</div>
+    <h1>MORNING<br><span>PROTOCOL</span></h1>
+  </div>
+  <div class="week-badge">30 MIN / JOUR<br>7 JOURS / 7</div>
+</header>
+
+<div class="method-strip">
+  <span class="method-pill pill-force">Force</span>
+  <span class="method-pill pill-vitesse">Rapidité</span>
+  <span class="method-pill pill-agilite">Agilité</span>
+  <span class="method-pill pill-plio">Plyométrie</span>
+  <span class="method-pill pill-mobil">Mobilité</span>
+  <span class="method-pill pill-stab">Stabilité</span>
+</div>
+
+<nav class="day-nav" id="dayNav"></nav>
+<main id="mainContent"></main>
+
+<!-- WORKOUT PLAYER -->
+<div class="workout-player hidden" id="workoutPlayer">
+  <div class="player-rest-label" id="playerRestLabel">⏸ REPOS</div>
+  <div class="player-phase-label" id="playerPhaseLabel">PHASE 1</div>
+  <div class="player-ex-name" id="playerExName">Exercice</div>
+  <div class="player-ex-dose" id="playerExDose">3 × 10</div>
+  <div class="player-controls">
+    <div>
+      <div class="player-timer" id="playerTimer">00:00</div>
+    </div>
+    <div class="player-progress"><div class="player-progress-fill" id="playerProgressFill"></div></div>
+    <div class="player-btns">
+      <button class="pbtn pbtn-secondary" onclick="pauseResume()">⏸</button>
+      <button class="pbtn pbtn-primary" onclick="nextEx()">SUIVANT →</button>
+      <button class="pbtn pbtn-skip" onclick="stopWorkout()">✕</button>
+    </div>
+  </div>
+  <div class="player-next-label" id="playerNextLabel"></div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal" id="videoModal">
+  <div class="video-modal-header">
+    <div class="video-modal-title" id="videoModalTitle">Exercice</div>
+    <div class="video-close" onclick="closeVideo()">✕</div>
+  </div>
+  <div class="video-wrapper">
+    <iframe id="videoFrame" src="" allowfullscreen allow="autoplay"></iframe>
+  </div>
+  <div class="video-note" id="videoModalNote"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const DAYS = [
+  {
+    abbr:'LUN', focus:'Force',
+    title:'LUNDI — FORCE HAUT DU CORPS',
+    subtitle:'Gainage + poussée + traction. Puissance fonctionnelle, focus scapulaire et core anti-extension.',
+    tags:[{label:'Force',cls:'pill-force'},{label:'Stabilité',cls:'pill-stab'}],
+    clinical:'<strong>Consigne posturale :</strong> Lordose lombaire neutre. Sur les pompes et planches, antéversion bassin contrôlée. Éviter l\'hyperextension lombaire en fin de range.',
+    phases:[
+      {num:'01',name:'ACTIVATION NEURALE + MOBILITÉ',duration:'6 min',exercises:[
+        {id:'l1',name:'Rotations thoraciques en fente basse',note:'Main au sol, rotation max vers le plafond. Mobilise T4-T8.',dose:'5/côté × 2',time:60,rest:20,yt:'https://www.youtube.com/embed/5L6HMhHZMRY'},
+        {id:'l2',name:'Cercles d\'épaule + Cross-body stretch',note:'10 rotations avant/arrière puis 30s stretch croisé.',dose:'1 série',time:60,rest:15,yt:'https://www.youtube.com/embed/8lDC4Ri9zAQ'},
+        {id:'l3',name:'Dead bug lent (activation TA)',note:'Expire, creuse, étire bras + jambe opposés. Pré-activation transverse.',dose:'6 × 2',time:90,rest:20,yt:'https://www.youtube.com/embed/4XLEnwUr1d8'},
+      ]},
+      {num:'02',name:'BLOC FORCE — POUSSÉE & TRACTION',duration:'18 min',exercises:[
+        {id:'l4',name:'Pompes déclinées (pieds surélevés)',note:'Bassin neutre. Descente 3s, pause 1s, montée explosive.',dose:'4 × 8–12',time:60,rest:60,yt:'https://www.youtube.com/embed/SKPab2oMEes'},
+        {id:'l5',name:'Australian pull-ups',note:'Corps rigide, sternum vers la barre. Rétraction scapulaire avant tirage.',dose:'4 × 8–12',time:60,rest:60,yt:'https://www.youtube.com/embed/se7SRQKoFKk'},
+        {id:'l6',name:'Pike push-ups',note:'Position inversée en V, charge sur les épaules.',dose:'3 × 10',time:45,rest:60,yt:'https://www.youtube.com/embed/EA6mvGCv7oc'},
+        {id:'l7',name:'Hollow body hold',note:'Dos plaqué au sol, lombaires en légère flexion. Anti-extension pure.',dose:'3 × 20–30s',time:30,rest:30,yt:'https://www.youtube.com/embed/LlDNef_Ztsc'},
+        {id:'l8',name:'Dips sur chaise',note:'Elbows tracking back. Descente contrôlée 3s.',dose:'3 × 10–15',time:45,rest:60,yt:'https://www.youtube.com/embed/2z8JmcrW-As'},
+      ]},
+      {num:'03',name:'FINISHER — ISOMÉTRIE',duration:'6 min',exercises:[
+        {id:'l9',name:'Planche frontale',note:'Gainage total. Pas de pelvis en antéversion. Respiration diaphragmatique.',dose:'3 × 40s',time:40,rest:30,yt:'https://www.youtube.com/embed/pSHjTRCQxIw'},
+        {id:'l10',name:'Side plank + thread the needle',note:'Rotation thoracique depuis la position de côté.',dose:'2 × 30s/côté',time:60,rest:30,yt:'https://www.youtube.com/embed/indg7gsM_ps'},
+      ]},
+    ]
+  },
+  {
+    abbr:'MAR', focus:'Rapidité',
+    title:'MARDI — RAPIDITÉ & RÉACTIVITÉ',
+    subtitle:'Vitesse, temps de réaction et coordination neuro-musculaire. Prépare le run et le padel.',
+    tags:[{label:'Rapidité',cls:'pill-vitesse'},{label:'Agilité',cls:'pill-agilite'}],
+    clinical:'<strong>Psoas & accélération :</strong> Tensions psoas bilatérales en sprint. Montée genoux contrôlée, pas de propulsion maximale à froid.',
+    phases:[
+      {num:'01',name:'ÉVEIL SYSTÉMIQUE',duration:'5 min',exercises:[
+        {id:'m1',name:'Jumping jacks progressifs',note:'Amplitude croissante sur 30s. Activation cardiovasculaire douce.',dose:'3 × 30s',time:30,rest:15,yt:'https://www.youtube.com/embed/c4DAnQ6DtF8'},
+        {id:'m2',name:'Hip circles + ankle circles',note:'Mobilise sacro-iliaque et chevilles avant phase explosive.',dose:'10/côté × 2',time:60,rest:15,yt:'https://www.youtube.com/embed/GVOKiTFfAaw'},
+      ]},
+      {num:'02',name:'DRILLS DE RAPIDITÉ DE PIEDS',duration:'10 min',exercises:[
+        {id:'m3',name:'High knees rythmiques (3 vitesses)',note:'30s lent → 30s moyen → 30s max. Montée genoux à 90°.',dose:'4 séries',time:90,rest:45,yt:'https://www.youtube.com/embed/TX3OFUOvgBg'},
+        {id:'m4',name:'Butt kicks accélérés',note:'Contact sol minimal. Travail de fréquence de foulée.',dose:'4 × 20s',time:20,rest:20,yt:'https://www.youtube.com/embed/HBiUFEBbGEc'},
+        {id:'m5',name:'Lateral shuffle rapide',note:'3–4 pas côté, toucher sol, retour. Genoux fléchis. Spécifique padel.',dose:'5 × 20s',time:20,rest:20,yt:'https://www.youtube.com/embed/rXCVGwAzf8w'},
+        {id:'m6',name:'Carioca (croisé latéral)',note:'Rotation hanches dissociée des épaules. Coordination padel & rugby.',dose:'4 × 15m A/R',time:30,rest:30,yt:'https://www.youtube.com/embed/8q8PzHBxMOE'},
+      ]},
+      {num:'03',name:'RÉACTIVITÉ & TEMPS DE RÉACTION',duration:'10 min',exercises:[
+        {id:'m7',name:'Shadow padel (frappe air)',note:'Déplacements latéraux + frappe simulée. 4 directions.',dose:'4 × 30s',time:30,rest:30,yt:'https://www.youtube.com/embed/w7AyUHZDDwA'},
+        {id:'m8',name:'Départs en T (sprint 3m → pivot 90°)',note:'Accélération courte, pivot, retour. Effort CNS pur.',dose:'6 reps',time:10,rest:40,yt:'https://www.youtube.com/embed/M1GRhGPJoJo'},
+      ]},
+      {num:'04',name:'RETOUR AU CALME',duration:'5 min',exercises:[
+        {id:'m9',name:'Marche active + respirations 4-6',note:'Inspire 4 temps, expire 6 temps. Régulation parasympathique.',dose:'2 min',time:120,rest:0,yt:'https://www.youtube.com/embed/DbDoBzGY3vo'},
+        {id:'m10',name:'Étirements psoas debout + quad',note:'30s par côté. Bassin en rétroversion légère.',dose:'2 × 30s/côté',time:120,rest:0,yt:'https://www.youtube.com/embed/YQmpR9niJ3M'},
+      ]},
+    ]
+  },
+  {
+    abbr:'MER', focus:'Plyométrie',
+    title:'MERCREDI — PLYOMÉTRIE & SAUTS',
+    subtitle:'Puissance explosive par stockage-restitution élastique. Prépare les appuis pour le rugby.',
+    tags:[{label:'Plyométrie',cls:'pill-plio'},{label:'Force explosive',cls:'pill-force'}],
+    clinical:'<strong>Réception & pubis :</strong> Atterrissage amorti genoux fléchis. Éviter impact direct sur l\'axe vertical = protection symphyse pubienne et adducteurs.',
+    phases:[
+      {num:'01',name:'PRÉPARATION TENDINEUSE',duration:'6 min',exercises:[
+        {id:'w1',name:'Ankle hops très légers',note:'Sautillements chevilles uniquement. Charge le tendon d\'Achille progressivement.',dose:'3 × 20',time:30,rest:20,yt:'https://www.youtube.com/embed/pYvM5eEY3nk'},
+        {id:'w2',name:'Squat profond lent',note:'Descente 5s, pause bas, montée 2s. Mobilise hanches.',dose:'10 reps',time:60,rest:20,yt:'https://www.youtube.com/embed/aclHkVaku9U'},
+        {id:'w3',name:'Pont fessier lent (hip hinge)',note:'Glutes avant plyométrie. Ancre la hanche en extension stable.',dose:'12 reps',time:60,rest:20,yt:'https://www.youtube.com/embed/OUgsJ8-Vi0E'},
+      ]},
+      {num:'02',name:'PLYOMÉTRIE BASSE → HAUTE INTENSITÉ',duration:'14 min',exercises:[
+        {id:'w4',name:'Squat jump (atterrissage doux)',note:'Descente 2s → saut max → atterrissage absorbé sur pointes de pieds.',dose:'4 × 6',time:30,rest:60,yt:'https://www.youtube.com/embed/CVaEhXotL7M'},
+        {id:'w5',name:'Box step-up explosif',note:'Montée explosive sur une jambe, extension complète.',dose:'3 × 8/côté',time:60,rest:60,yt:'https://www.youtube.com/embed/dQqApCGd5Ss'},
+        {id:'w6',name:'Broad jumps (sauts en longueur)',note:'Propulsion max horizontale, atterrissage équilibré 2 pieds.',dose:'4 × 4',time:30,rest:90,yt:'https://www.youtube.com/embed/NBmPjAMvdXg'},
+        {id:'w7',name:'Single-leg hops',note:'D\'abord jambe droite (antécédent tibia). Commencer stationnaire.',dose:'3 × 5/jambe',time:30,rest:60,yt:'https://www.youtube.com/embed/hPiSu4UOBPQ'},
+        {id:'w8',name:'Lateral bounds',note:'Propulsion latérale explosive, atterrissage mono-podal amorti.',dose:'4 × 5/côté',time:30,rest:60,yt:'https://www.youtube.com/embed/4-HkJ_QY1GE'},
+      ]},
+      {num:'03',name:'GAINAGE RÉACTIF POST-EFFORT',duration:'6 min',exercises:[
+        {id:'w9',name:'Copenhagen plank isométrique',note:'Protocole Valentin : adducteur du bas actif, alignement parfait.',dose:'3 × 20–30s/côté',time:60,rest:30,yt:'https://www.youtube.com/embed/cHMOfrPs6-Q'},
+        {id:'w10',name:'Extension tronc sur genoux',note:'Mobilisation douce T11-T12. Amplitude limitée, pas d\'hyperextension.',dose:'3 × 10 lents',time:45,rest:30,yt:'https://www.youtube.com/embed/qtISupBLGpM'},
+      ]},
+      {num:'04',name:'RÉCUPÉRATION TISSULAIRE',duration:'4 min',exercises:[
+        {id:'w11',name:'Hamstring stretch + adducteur',note:'30s chaque groupe. Priorité adducteur gauche.',dose:'30s × 2/côté',time:120,rest:0,yt:'https://www.youtube.com/embed/gE_YzVCDX58'},
+      ]},
+    ]
+  },
+  {
+    abbr:'JEU', focus:'Mobilité',
+    title:'JEUDI — MOBILITÉ & STABILITÉ',
+    subtitle:'Qualités articulaires et contrôle moteur. Prépare le run du midi et le padel du soir.',
+    tags:[{label:'Mobilité',cls:'pill-mobil'},{label:'Stabilité',cls:'pill-stab'}],
+    clinical:'<strong>Focus clinique :</strong> Jour clé sacro-iliaques, L5/S1 et adducteurs. Respiration diaphragmatique couplée = protocole Valentin intégré.',
+    phases:[
+      {num:'01',name:'MOBILITÉ ARTICULAIRE GLOBALE',duration:'10 min',exercises:[
+        {id:'j1',name:'Cat-cow dissociation thoraco-lombaire',note:'Segmenter vertèbre par vertèbre. Priorité mobilité thoracique.',dose:'10 cycles',time:60,rest:15,yt:'https://www.youtube.com/embed/kqnua4rHVVA'},
+        {id:'j2',name:'World\'s greatest stretch',note:'Fente basse + rotation thoracique + extension bras.',dose:'5/côté × 2',time:90,rest:15,yt:'https://www.youtube.com/embed/mFYQiSi3kmo'},
+        {id:'j3',name:'Hip 90/90 switches',note:'Rotation interne/externe hanche alternée. Direct sur les sacro-iliaques.',dose:'10 switches × 3',time:90,rest:20,yt:'https://www.youtube.com/embed/PNJRaGy5Y4M'},
+        {id:'j4',name:'Pigeon pose progressif',note:'40s par côté. Priorité hanche droite (début rétrécissement articulaire).',dose:'2 × 40s/côté',time:80,rest:15,yt:'https://www.youtube.com/embed/svUFnopMOgY'},
+      ]},
+      {num:'02',name:'STABILITÉ LOMBO-PELVIENNE',duration:'14 min',exercises:[
+        {id:'j5',name:'Bird-dog avec tempo',note:'Extension bras/jambe opposés 3s → retour 2s. TA activé avant chaque rep.',dose:'4 × 8/côté',time:90,rest:30,yt:'https://www.youtube.com/embed/wiFNA3sqjCA'},
+        {id:'j6',name:'Glute bridge unilatéral isométrique',note:'20s hold par côté. Contrôle obliquité du bassin.',dose:'3 × 20s/côté',time:60,rest:30,yt:'https://www.youtube.com/embed/OUgsJ8-Vi0E'},
+        {id:'j7',name:'Copenhagen plank dynamique',note:'Descente + remontée sur adducteur bas. Protocole Valentin dynamique.',dose:'3 × 8/côté',time:60,rest:30,yt:'https://www.youtube.com/embed/cHMOfrPs6-Q'},
+        {id:'j8',name:'Dead bug avec respiration forcée',note:'Expire maximale à chaque extension. Couple transverse + respiration.',dose:'3 × 10 lents',time:90,rest:30,yt:'https://www.youtube.com/embed/4XLEnwUr1d8'},
+      ]},
+      {num:'03',name:'STRETCHING PROFOND CIBLÉ',duration:'6 min',exercises:[
+        {id:'j9',name:'Étirement adducteur long fente latérale',note:'Déplacer lentement le poids. Priorité adducteur gauche.',dose:'2 × 40s/côté',time:80,rest:15,yt:'https://www.youtube.com/embed/gE_YzVCDX58'},
+        {id:'j10',name:'Sphinx pose (extension thoracique)',note:'Appui avant-bras, ouverture T11-T12. Pas de pression lombaires.',dose:'2 × 40s',time:40,rest:15,yt:'https://www.youtube.com/embed/IhKZFkBQd7U'},
+      ]},
+    ]
+  },
+  {
+    abbr:'VEN', focus:'Agilité',
+    title:'VENDREDI — AGILITÉ & BAS DU CORPS',
+    subtitle:'Déplacements multi-directionnels. Avant kiné + padel + rugby : activation sans fatigue excessive.',
+    tags:[{label:'Agilité',cls:'pill-agilite'},{label:'Force bas',cls:'pill-force'}],
+    clinical:'<strong>Vendredi chargé (kiné + padel + rugby) :</strong> Séance de stimulation, pas d\'épuisement. Intensité 70%. Aucun exercice adducteur maximal.',
+    phases:[
+      {num:'01',name:'ACTIVATION NEURO-MUSCULAIRE',duration:'7 min',exercises:[
+        {id:'v1',name:'Clamshells / Mini-band walks',note:'Activation abducteurs et moyen fessier avant mise en charge.',dose:'3 × 12/côté',time:60,rest:30,yt:'https://www.youtube.com/embed/kHENKBKseSM'},
+        {id:'v2',name:'Leg swings avant-arrière + latéraux',note:'10 par direction par jambe. Mobilise hanche et iliopsoas.',dose:'10 × 4 axes',time:60,rest:15,yt:'https://www.youtube.com/embed/GVOKiTFfAaw'},
+      ]},
+      {num:'02',name:'CIRCUITS D\'AGILITÉ',duration:'15 min',exercises:[
+        {id:'v3',name:'Pattern en étoile (5 points)',note:'Centre + 4 directions, toucher sol à chaque point. Schème rugby.',dose:'4 × 30s',time:30,rest:30,yt:'https://www.youtube.com/embed/M1GRhGPJoJo'},
+        {id:'v4',name:'Slalom imaginaire',note:'10 cônes imaginaires 1m. Contournement rapide appuis bas. Spécifique padel.',dose:'4 × 20s',time:20,rest:20,yt:'https://www.youtube.com/embed/rXCVGwAzf8w'},
+        {id:'v5',name:'Squat sumo hold 3s + transfert latéral',note:'Position basse tenue, pas de côté. Contrôlé.',dose:'3 × 10',time:60,rest:45,yt:'https://www.youtube.com/embed/aclHkVaku9U'},
+        {id:'v6',name:'Reverse lunges alternés',note:'Fente arrière, genou avant à 90°. Charge quadriceps sans surcharge adductrice.',dose:'3 × 10/jambe',time:60,rest:60,yt:'https://www.youtube.com/embed/xrPteyQLGAo'},
+      ]},
+      {num:'03',name:'RÉCUPÉRATION PRÉVENTIVE',duration:'8 min',exercises:[
+        {id:'v7',name:'Foam rolling mollet droit',note:'Sensibilité neurale droite : passage lent, sans pression sur points douloureux.',dose:'60s côté droit',time:60,rest:0,yt:'https://www.youtube.com/embed/V3HpgMITeb8'},
+        {id:'v8',name:'Respiration 4-7-8 allongé',note:'Inspire 4s → retiens 7s → expire 8s. Active le nerf vague.',dose:'5 cycles',time:95,rest:0,yt:'https://www.youtube.com/embed/DbDoBzGY3vo'},
+      ]},
+    ]
+  },
+  {
+    abbr:'SAM', focus:'Full Body',
+    title:'SAMEDI — FULL BODY EXPLOSIF',
+    subtitle:'Toutes les qualités combinées en circuit. Intensité max — run ensuite.',
+    tags:[{label:'Force',cls:'pill-force'},{label:'Plyométrie',cls:'pill-plio'},{label:'Rapidité',cls:'pill-vitesse'}],
+    clinical:'<strong>Intensité haute — run ensuite :</strong> Double session. Glucides post-séance essentiels avant le run (pain beurre de cacahuète ≥ 30 min avant).',
+    phases:[
+      {num:'01',name:'WARM-UP DYNAMIQUE',duration:'5 min',exercises:[
+        {id:'s1',name:'Inchworm walks',note:'Marche sur les mains depuis debout, pompe, retour. Activation globale.',dose:'6 reps',time:60,rest:15,yt:'https://www.youtube.com/embed/UMOm_XW5POU'},
+        {id:'s2',name:'Jumping squats légers (50%)',note:'Activer le système nerveux sans préchauffer trop.',dose:'10 reps',time:30,rest:15,yt:'https://www.youtube.com/embed/CVaEhXotL7M'},
+      ]},
+      {num:'02',name:'CIRCUIT FULL BODY — 3 ROUNDS',duration:'21 min',exercises:[
+        {id:'s3',name:'Burpees modifiés',note:'Planche → pompe → relevé → saut latéral. Version rugby-friendly.',dose:'10 reps',time:40,rest:20,yt:'https://www.youtube.com/embed/818dRPKGTOg'},
+        {id:'s4',name:'Squat jump atterrissage contrôlé',note:'Max hauteur → réception absorbée → hold 1s.',dose:'8 reps',time:30,rest:20,yt:'https://www.youtube.com/embed/CVaEhXotL7M'},
+        {id:'s5',name:'Pompes explosives (clap)',note:'Décollement des mains au sommet. Puissance haut du corps.',dose:'8 reps',time:30,rest:20,yt:'https://www.youtube.com/embed/e7p7KZMJQ1U'},
+        {id:'s6',name:'High knees sprint',note:'Max fréquence. Activation cardiovasculaire entre exercices de force.',dose:'20s',time:20,rest:20,yt:'https://www.youtube.com/embed/TX3OFUOvgBg'},
+        {id:'s7',name:'Lateral bounds x5 + sprint retour',note:'5 bonds latéraux max → sprint 5m retour.',dose:'4 A/R',time:40,rest:90,yt:'https://www.youtube.com/embed/4-HkJ_QY1GE'},
+      ]},
+      {num:'03',name:'RETOUR AU CALME',duration:'4 min',exercises:[
+        {id:'s8',name:'Marche + respiration contrôlée',note:'FC < 100 bpm avant d\'arrêter.',dose:'2 min',time:120,rest:0,yt:'https://www.youtube.com/embed/DbDoBzGY3vo'},
+        {id:'s9',name:'Étirements hip flexors + quadriceps',note:'30s × 2 chaque côté. Préparation au run.',dose:'2 min',time:120,rest:0,yt:'https://www.youtube.com/embed/YQmpR9niJ3M'},
+      ]},
+    ]
+  },
+  {
+    abbr:'DIM', focus:'Récup',
+    title:'DIMANCHE — RÉCUP ACTIVE & MOBILITÉ',
+    subtitle:'Récupération structurée. Pas d\'effort. Système parasympathique, circulation, tissus.',
+    tags:[{label:'Mobilité',cls:'pill-mobil'},{label:'Récupération',cls:'pill-stab'}],
+    clinical:'<strong>Dimanche = régénération :</strong> Mobilité pure. HRV bas → réduire encore l\'intensité. Lecture Compas 8.0 en fin de séance.',
+    phases:[
+      {num:'01',name:'MOBILITÉ MATINALE (FLOOR FLOW)',duration:'15 min',exercises:[
+        {id:'d1',name:'Respiration diaphragmatique guidée',note:'Allongé, main sur ventre. Activation canister abdominal. Protocole Valentin.',dose:'10 cycles',time:90,rest:0,yt:'https://www.youtube.com/embed/DbDoBzGY3vo'},
+        {id:'d2',name:'Spinal twist bilatéral allongé',note:'Genoux pliés tombent de côté, bras en croix. Rotation douce T4-L2.',dose:'2 × 45s/côté',time:90,rest:10,yt:'https://www.youtube.com/embed/kqnua4rHVVA'},
+        {id:'d3',name:'Child\'s pose + thread the needle',note:'Extension thoracique + étirement grand dorsal.',dose:'2 × 40s/côté',time:80,rest:10,yt:'https://www.youtube.com/embed/qI8W-svP7ko'},
+        {id:'d4',name:'Happy baby → Supta Baddha Konasana',note:'Happy baby 30s (décompression lombaire) → semelles jointes 40s (adducteurs).',dose:'70s',time:70,rest:10,yt:'https://www.youtube.com/embed/svUFnopMOgY'},
+        {id:'d5',name:'Pigeon bilatéral tenu',note:'60s par côté. Amplitude max tolérée. Hanche droite prioritaire.',dose:'2 × 60s/côté',time:120,rest:15,yt:'https://www.youtube.com/embed/svUFnopMOgY'},
+      ]},
+      {num:'02',name:'RÉCUPÉRATION SPÉCIFIQUE',duration:'10 min',exercises:[
+        {id:'d6',name:'Self-massage adducteurs (balle tennis)',note:'Face interne cuisse, pression douce. Priorité adducteur long gauche.',dose:'4 min',time:240,rest:0,yt:'https://www.youtube.com/embed/V3HpgMITeb8'},
+        {id:'d7',name:'Foam rolling thoracique',note:'T6 à T12. Roulement lent, extensions sur le rouleau. Spécifique T11-T12.',dose:'3 min',time:180,rest:0,yt:'https://www.youtube.com/embed/V3HpgMITeb8'},
+        {id:'d8',name:'Legs up the wall (Viparita Karani)',note:'Jambes contre le mur. Drainage veineux + décompression lombaire.',dose:'3 min',time:180,rest:0,yt:'https://www.youtube.com/embed/IhKZFkBQd7U'},
+      ]},
+      {num:'03',name:'BILAN HRV & PLANIFICATION',duration:'5 min',exercises:[
+        {id:'d9',name:'Scan corporel guidé',note:'Parcourir mentalement chaque zone. Tensions résiduelles → info semaine suivante.',dose:'3 min',time:180,rest:0,yt:'https://www.youtube.com/embed/DbDoBzGY3vo'},
+        {id:'d10',name:'Lecture Compas 8.0 + planification S+1',note:'HRV + readiness → ajuster intensité si signal rouge calf droit.',dose:'2 min',time:120,rest:0,yt:'https://www.youtube.com/embed/DbDoBzGY3vo'},
+      ]},
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function render(){
+  const nav = document.getElementById('dayNav');
+  const main = document.getElementById('mainContent');
+  DAYS.forEach((day,di)=>{
+    // NAV TAB
+    nav.innerHTML += `<div class="day-tab${di===0?' active':''}" onclick="switchDay(${di})">
+      <div class="day-abbr">${day.abbr}</div>
+      <div class="day-focus">${day.focus}</div>
+      <div class="day-dot"></div>
+    </div>`;
+    // DAY PANEL
+    let phases = day.phases.map((ph,pi)=>{
+      let exRows = ph.exercises.map((ex,ei)=>`
+        <div class="ex-row" id="exrow-${ex.id}"
+          onclick="startFromEx('${ex.id}')"
+          oncontextmenu="openVideo(event,'${ex.id}')"
+          data-longpress="${ex.id}">
+          <div class="ex-idx">${String.fromCharCode(65+ei)}</div>
+          <div class="ex-body">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-note">${ex.note}</div>
+            <div class="ex-tap-hint">▶ Tap pour lancer • Maintenir pour voir la vidéo</div>
+            <div class="ex-timer-bar" id="bar-${ex.id}"><div class="ex-timer-fill" id="fill-${ex.id}"></div></div>
+            <div class="ex-timer-label" id="tlabel-${ex.id}">⏱ 00:00</div>
+          </div>
+          <div class="ex-dose">${ex.dose}</div>
+        </div>`).join('');
+      return `<div class="phase-block open">
+        <div class="phase-header" onclick="togglePhase(this)">
+          <span class="phase-num">${ph.num}</span>
+          <span class="phase-name">${ph.name}</span>
+          <span class="phase-duration">${ph.duration}</span>
+          <span class="phase-toggle">▼</span>
+        </div>
+        <div class="phase-body">${exRows}</div>
+      </div>`;
+    }).join('');
+
+    main.innerHTML += `<div class="day-panel${di===0?' active':''}" id="day-${di}">
+      <div class="day-header">
+        <div>
+          <div class="day-title">${day.title}</div>
+          <div class="day-subtitle">${day.subtitle}</div>
+          <div class="day-tags">${day.tags.map(t=>`<span class="method-pill ${t.cls}" style="font-size:8px;padding:2px 7px">${t.label}</span>`).join('')}</div>
+        </div>
+        <div class="day-stats">
+          <div class="stat-box"><div class="stat-val">30</div><div class="stat-label">min</div></div>
+        </div>
+      </div>
+      <div class="clinical-note"><div class="clinical-icon">⚡</div><div class="clinical-text">${day.clinical}</div></div>
+      ${phases}
+    </div>`;
+  });
+  initLongPress();
+}
+
+// ═══════════════════════════════════════════════════════
+// DAY SWITCH
+// ═══════════════════════════════════════════════════════
+function switchDay(idx){
+  document.querySelectorAll('.day-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.querySelectorAll('.day-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+  stopWorkout();
+}
+
+function togglePhase(h){ h.parentElement.classList.toggle('open'); }
+
+// ═══════════════════════════════════════════════════════
+// WORKOUT PLAYER
+// ═══════════════════════════════════════════════════════
+let workoutQueue = [];
+let currentIdx = 0;
+let timerSeconds = 0;
+let timerTotal = 0;
+let timerInterval = null;
+let isRunning = false;
+let isRest = false;
+
+function getAllExercisesForDay(){
+  const activeDay = document.querySelector('.day-panel.active');
+  if(!activeDay) return [];
+  const dayIdx = parseInt(activeDay.id.split('-')[1]);
+  let all = [];
+  DAYS[dayIdx].phases.forEach(ph=>{
+    ph.exercises.forEach(ex=>all.push({...ex, phaseName: ph.name}));
+  });
+  return all;
+}
+
+function startFromEx(exId){
+  const all = getAllExercisesForDay();
+  const startIdx = all.findIndex(e=>e.id===exId);
+  if(startIdx<0) return;
+  workoutQueue = all;
+  currentIdx = startIdx;
+  clearAllExHighlights();
+  isRest = false;
+  showPlayer();
+  loadExercise(currentIdx);
+  startTimer();
+}
+
+function loadExercise(idx){
+  const ex = workoutQueue[idx];
+  if(!ex) return stopWorkout();
+  const nextEx = workoutQueue[idx+1];
+  document.getElementById('playerRestLabel').classList.remove('visible');
+  document.getElementById('playerPhaseLabel').textContent = ex.phaseName;
+  document.getElementById('playerExName').textContent = ex.name;
+  document.getElementById('playerExDose').textContent = ex.dose;
+  document.getElementById('playerNextLabel').textContent = nextEx ? `Suivant : ${nextEx.name}` : '✓ Dernière exercice de la séance';
+  timerTotal = ex.time;
+  timerSeconds = ex.time;
+  updatePlayerUI(false);
+  highlightEx(ex.id);
+}
+
+function startRestPhase(){
+  const ex = workoutQueue[currentIdx];
+  const restTime = ex.rest || 0;
+  if(restTime === 0){
+    currentIdx++;
+    if(currentIdx >= workoutQueue.length){ finishWorkout(); return; }
+    loadExercise(currentIdx);
+    return;
+  }
+  isRest = true;
+  const nextEx = workoutQueue[currentIdx+1];
+  document.getElementById('playerRestLabel').classList.add('visible');
+  document.getElementById('playerPhaseLabel').textContent = 'REPOS';
+  document.getElementById('playerExName').textContent = nextEx ? `→ ${nextEx.name}` : 'Séance terminée';
+  document.getElementById('playerExDose').textContent = `${restTime}s de récupération`;
+  document.getElementById('playerNextLabel').textContent = '';
+  timerTotal = restTime;
+  timerSeconds = restTime;
+  updatePlayerUI(true);
+}
+
+function updatePlayerUI(rest){
+  const fill = document.getElementById('playerProgressFill');
+  const timer = document.getElementById('playerTimer');
+  fill.classList.toggle('rest-mode', rest);
+  timer.classList.toggle('rest-mode', rest);
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  isRunning = true;
+  document.querySelector('.pbtn-secondary').textContent = '⏸';
+  timerInterval = setInterval(()=>{
+    timerSeconds--;
+    renderTimerDisplays();
+    if(timerSeconds<=0){
+      clearInterval(timerInterval);
+      if(isRest){
+        isRest = false;
+        currentIdx++;
+        if(currentIdx>=workoutQueue.length){ finishWorkout(); return; }
+        loadExercise(currentIdx);
+        startTimer();
+      } else {
+        markExDone(workoutQueue[currentIdx].id);
+        startRestPhase();
+        if(!isRest) return;
+        startTimer();
+      }
+    }
+  },1000);
+}
+
+function renderTimerDisplays(){
+  const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+  const s = (timerSeconds%60).toString().padStart(2,'0');
+  const txt = m+':'+s;
+  const pct = timerTotal>0?(timerSeconds/timerTotal)*100:0;
+  const timer = document.getElementById('playerTimer');
+  timer.textContent = txt;
+  timer.classList.toggle('warning', timerSeconds<=5 && !isRest);
+  document.getElementById('playerProgressFill').style.width = pct+'%';
+  // in-row mini bar
+  if(workoutQueue[currentIdx]){
+    const bar = document.getElementById('bar-'+workoutQueue[currentIdx].id);
+    const fill = document.getElementById('fill-'+workoutQueue[currentIdx].id);
+    const lbl = document.getElementById('tlabel-'+workoutQueue[currentIdx].id);
+    if(bar && !isRest){
+      bar.classList.add('visible');
+      fill.style.width = pct+'%';
+      if(lbl){ lbl.classList.add('visible'); lbl.textContent = '⏱ '+txt; }
+    }
+  }
+}
+
+function pauseResume(){
+  if(isRunning){
+    clearInterval(timerInterval);
+    isRunning=false;
+    document.querySelector('.pbtn-secondary').textContent = '▶';
+  } else {
+    startTimer();
+  }
+}
+
+function nextEx(){
+  clearInterval(timerInterval);
+  isRest=false;
+  if(workoutQueue[currentIdx]) markExDone(workoutQueue[currentIdx].id);
+  currentIdx++;
+  if(currentIdx>=workoutQueue.length){ finishWorkout(); return; }
+  loadExercise(currentIdx);
+  startTimer();
+}
+
+function stopWorkout(){
+  clearInterval(timerInterval);
+  isRunning=false;
+  isRest=false;
+  workoutQueue=[];
+  currentIdx=0;
+  clearAllExHighlights();
+  hidePlayer();
+}
+
+function finishWorkout(){
+  document.getElementById('playerExName').textContent = '✓ SÉANCE TERMINÉE !';
+  document.getElementById('playerExDose').textContent = 'Bravo — récupère bien.';
+  document.getElementById('playerTimer').textContent = '00:00';
+  document.getElementById('playerNextLabel').textContent = '';
+  setTimeout(()=>stopWorkout(), 3000);
+}
+
+function showPlayer(){ document.getElementById('workoutPlayer').classList.remove('hidden'); }
+function hidePlayer(){ document.getElementById('workoutPlayer').classList.add('hidden'); }
+
+function highlightEx(id){
+  clearAllExHighlights();
+  const row = document.getElementById('exrow-'+id);
+  if(row){ row.classList.add('active-ex'); row.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function markExDone(id){
+  const row = document.getElementById('exrow-'+id);
+  if(row){ row.classList.remove('active-ex'); row.classList.add('done-ex'); }
+  const bar = document.getElementById('bar-'+id);
+  const lbl = document.getElementById('tlabel-'+id);
+  if(bar) bar.classList.remove('visible');
+  if(lbl) lbl.classList.remove('visible');
+}
+function clearAllExHighlights(){
+  document.querySelectorAll('.ex-row').forEach(r=>{ r.classList.remove('active-ex','done-ex'); });
+  document.querySelectorAll('.ex-timer-bar').forEach(b=>b.classList.remove('visible'));
+  document.querySelectorAll('.ex-timer-label').forEach(l=>l.classList.remove('visible'));
+}
+
+// ═══════════════════════════════════════════════════════
+// LONG PRESS → VIDEO
+// ═══════════════════════════════════════════════════════
+function initLongPress(){
+  document.querySelectorAll('[data-longpress]').forEach(el=>{
+    let timer;
+    el.addEventListener('touchstart',e=>{
+      timer = setTimeout(()=>{ openVideo(null, el.dataset.longpress); },600);
+    },{passive:true});
+    el.addEventListener('touchend',()=>clearTimeout(timer),{passive:true});
+    el.addEventListener('touchmove',()=>clearTimeout(timer),{passive:true});
+    // Desktop: right click already handled by oncontextmenu
+  });
+}
+
+function findEx(id){
+  for(const day of DAYS) for(const ph of day.phases) for(const ex of ph.exercises) if(ex.id===id) return ex;
+  return null;
+}
+
+function openVideo(e, exId){
+  if(e) e.preventDefault();
+  const ex = findEx(exId);
+  if(!ex) return;
+  document.getElementById('videoModalTitle').textContent = ex.name;
+  document.getElementById('videoModalNote').textContent = ex.note;
+  document.getElementById('videoFrame').src = ex.yt + '?autoplay=1&rel=0';
+  document.getElementById('videoModal').classList.add('open');
+}
+
+function closeVideo(){
+  document.getElementById('videoModal').classList.remove('open');
+  document.getElementById('videoFrame').src = '';
+}
+
+// Close modal on background click
+document.getElementById('videoModal').addEventListener('click',function(e){
+  if(e.target===this) closeVideo();
+});
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
